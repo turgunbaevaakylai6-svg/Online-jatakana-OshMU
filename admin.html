@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОшМУ Жатакана - Админ Панели</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              border: '#e2e8f0',
+              input: '#e2e8f0',
+              ring: '#3b82f6',
+              background: '#f1f5f9',
+              foreground: '#1e293b'
+            }
+          }
+        }
+      }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #1e293b; }
+        .sidebar { width: 260px; background: #0f172a; color: white; display: flex; flex-direction: column; transition: width 0.3s; position: fixed; height: 100vh; z-index: 100; }
+        .sidebar.collapsed { width: 70px; }
+        .sidebar.collapsed .logo-text, .sidebar.collapsed .nav-item span, .sidebar.collapsed .logout-btn span { display: none; }
+        .sidebar.collapsed .logo { justify-content: center; }
+        .sidebar.collapsed .nav-item { justify-content: center; padding: 12px; }
+        .sidebar.collapsed .logout-btn { justify-content: center; }
+        .main-content { margin-left: 260px; transition: margin-left 0.3s; min-height: 100vh; display: flex; flex-direction: column; }
+        .main-content.expanded { margin-left: 70px; }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .main-content { margin-left: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // Auth guard - redirect to login if not authenticated
+        if (sessionStorage.getItem('oshmu_admin_auth') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <div class="flex">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar border-r border-slate-800" id="sidebar">
+            <div class="p-5 flex items-center justify-between border-b border-slate-800">
+                <a href="index.html" class="flex items-center gap-3 logo">
+                    <img src="public/images/logo.png" alt="ОшМУ" class="w-9 h-9 rounded-lg object-cover flex-shrink-0">
+                    <span class="font-extrabold text-sm text-white logo-text tracking-wide">ОшМУ Админ</span>
+                </a>
+                <button class="text-slate-400 hover:text-white p-1 rounded hover:bg-slate-800 md:block hidden" onclick="toggleSidebar()">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <nav class="flex-1 py-4 space-y-1">
+                <button onclick="showSection('dashboard')" class="nav-item w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors active" id="btn-dashboard">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 flex-shrink-0"></i>
+                    <span>Башкы бет</span>
+                </button>
+                <button onclick="showSection('applications')" class="nav-item w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" id="btn-applications">
+                    <i data-lucide="file-text" class="w-5 h-5 flex-shrink-0"></i>
+                    <span>Арыздар</span>
+                </button>
+                <button onclick="showSection('dormitories')" class="nav-item w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" id="btn-dormitories">
+                    <i data-lucide="building-2" class="w-5 h-5 flex-shrink-0"></i>
+                    <span>Жатаканалар</span>
+                </button>
+                <button onclick="showSection('students')" class="nav-item w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" id="btn-students">
+                    <i data-lucide="users" class="w-5 h-5 flex-shrink-0"></i>
+                    <span>Студенттер</span>
+                </button>
+                <button onclick="showSection('users')" class="nav-item w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" id="btn-users">
+                    <i data-lucide="shield-check" class="w-5 h-5 flex-shrink-0"></i>
+                    <span>Колдонуучулар</span>
+                </button>
+                <button onclick="showSection('settings')" class="nav-item w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" id="btn-settings">
+                    <i data-lucide="settings" class="w-5 h-5 flex-shrink-0"></i>
+                    <span>Жөндөөлөр</span>
+                </button>
+            </nav>
+            
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="adminLogout()" class="logout-btn flex items-center gap-3 text-sm font-medium text-slate-400 hover:text-red-400 transition-colors w-full px-2 py-1.5">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span>Чыгуу (Выход)</span>
+                </button>
+                <a href="index.html" class="logout-btn flex items-center gap-3 text-sm font-medium text-slate-400 hover:text-white transition-colors w-full px-2 py-1.5 mt-1">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Сайтка кайт</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace content -->
+        <div class="main-content flex-1 flex flex-col" id="main-content">
+            <!-- Top Header -->
+            <header class="bg-white border-b px-6 py-3 flex items-center justify-between sticky top-0 z-50">
+                <div class="flex items-center gap-4">
+                    <button class="text-slate-600 hover:text-slate-800 p-2 md:hidden" onclick="toggleMobileSidebar()">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <h2 class="font-bold text-slate-850 text-base" id="page-title-text">Администратор панелин башкаруу</h2>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                            А
+                        </div>
+                        <div class="text-xs text-slate-700 font-semibold md:block hidden">
+                            Администратор
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Inner Dashboard Workspace -->
+            <main class="flex-1 p-6 space-y-6">
+                <!-- ==================== DASHBOARD SECTION ==================== -->
+                <section id="sec-dashboard" class="sec-content space-y-6">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white rounded-xl border p-6 shadow-sm flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Бардык арыздар</span>
+                                <span class="text-3xl font-extrabold text-slate-800 block mt-1.5" id="stat-total-apps">0</span>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
+                                <i data-lucide="file-text" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl border p-6 shadow-sm flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Күтүлүүдө</span>
+                                <span class="text-3xl font-extrabold text-amber-600 block mt-1.5" id="stat-pending-apps">0</span>
+                            </div>
+                            <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl border p-6 shadow-sm flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Орундалды</span>
+                                <span class="text-3xl font-extrabold text-emerald-600 block mt-1.5" id="stat-approved-apps">0</span>
+                            </div>
+                            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl border p-6 shadow-sm flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Бош орундар</span>
+                                <span class="text-3xl font-extrabold text-indigo-600 block mt-1.5" id="stat-free-seats">0</span>
+                            </div>
+                            <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                                <i data-lucide="users" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inner grids -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left: Dormitories Occupancy status -->
+                        <div class="bg-white rounded-xl border shadow-sm p-6 lg:col-span-1 flex flex-col">
+                            <h3 class="font-bold text-slate-800 text-base mb-6">Жатаканалардын толуктугу</h3>
+                            <div class="space-y-4 flex-1" id="dash-dorms-occupancy">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Right: Recent applications -->
+                        <div class="bg-white rounded-xl border shadow-sm p-6 lg:col-span-2">
+                            <h3 class="font-bold text-slate-800 text-base mb-6">Жаңы түшкөн арыздар</h3>
+                            <div class="divide-y text-sm text-slate-700" id="dash-recent-apps">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== APPLICATIONS SECTION ==================== -->
+                <section id="sec-applications" class="sec-content space-y-6 hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <h2 class="font-bold text-xl text-slate-850">Арыздарды башкаруу</h2>
+                        
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="app-search-input" onkeyup="filterAdminApps()" placeholder="Аты боюнча издөө..." class="px-3 py-1.5 border rounded-lg text-xs outline-none bg-white">
+                            
+                            <select id="app-filter-select" onchange="filterAdminApps()" class="px-3 py-1.5 border rounded-lg text-xs outline-none bg-white">
+                                <option value="all">Бардыгы</option>
+                                <option value="pending">Күтүүдө</option>
+                                <option value="approved">Макул</option>
+                                <option value="rejected">Баш тартылды</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b text-slate-500 font-semibold uppercase text-xs">
+                                        <th class="py-3.5 px-6">Студент</th>
+                                        <th class="py-3.5 px-6">Факультет</th>
+                                        <th class="py-3.5 px-6">Телефон</th>
+                                        <th class="py-3.5 px-6">Тандалган Жатакана</th>
+                                        <th class="py-3.5 px-6 text-center">Статус</th>
+                                        <th class="py-3.5 px-6 text-center">Дата</th>
+                                        <th class="py-3.5 px-6 text-center">Аракеттер</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="apps-table-body">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== DORMITORIES SECTION ==================== -->
+                <section id="sec-dormitories" class="sec-content space-y-6 hidden">
+                    <h2 class="font-bold text-xl text-slate-850">Жатаканалардын абалы</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="dorms-admin-grid">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </section>
+
+                <!-- ==================== STUDENTS SECTION ==================== -->
+                <section id="sec-students" class="sec-content space-y-6 hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <h2 class="font-bold text-xl text-slate-850">Жатаканадагы студенттердин тизмеси</h2>
+                        <input type="text" id="student-search-input" onkeyup="filterAdminStudents()" placeholder="Студентти издөө..." class="px-3 py-1.5 border rounded-lg text-xs outline-none bg-white">
+                    </div>
+
+                    <div class="bg-white rounded-xl border overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b text-slate-500 font-semibold uppercase text-xs">
+                                        <th class="py-3.5 px-6">Студент</th>
+                                        <th class="py-3.5 px-6">Факультет</th>
+                                        <th class="py-3.5 px-6">Жатакана</th>
+                                        <th class="py-3.5 px-6 text-center">Бөлмө (Комната)</th>
+                                        <th class="py-3.5 px-6 text-center">Телефон</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== USERS SECTION ==================== -->
+                <section id="sec-users" class="sec-content space-y-6 hidden">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-bold text-xl text-slate-850">Администрациянын колдонуучулары</h2>
+                        <button onclick="openAddUserModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            Жаңы колдонуучу
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl border overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b text-slate-500 font-semibold uppercase text-xs">
+                                        <th class="py-3.5 px-6">Аты</th>
+                                        <th class="py-3.5 px-6">Почтасы (Email)</th>
+                                        <th class="py-3.5 px-6">Ролу</th>
+                                        <th class="py-3.5 px-6 text-center">Акыркы кирүү</th>
+                                        <th class="py-3.5 px-6 text-center">Статус</th>
+                                        <th class="py-3.5 px-6 text-center">Аракеттер</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== SETTINGS SECTION ==================== -->
+                <section id="sec-settings" class="sec-content space-y-6 hidden">
+                    <h2 class="font-bold text-xl text-slate-850">Системалык жөндөөлөр</h2>
+                    
+                    <div class="bg-white rounded-xl border p-6 shadow-sm space-y-6 max-w-2xl">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Сайттын аталышы</label>
+                            <input type="text" id="set-sitename" class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-600">
+                          </div>
+                          <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Байланыш email</label>
+                            <input type="email" id="set-email" class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-600">
+                          </div>
+                          <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Телефон номери</label>
+                            <input type="text" id="set-phone" class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-600">
+                          </div>
+                          <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Максималдуу арыздардын саны</label>
+                            <input type="number" id="set-maxapps" class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-600">
+                          </div>
+                        </div>
+                        
+                        <div class="border-t pt-4 space-y-4">
+                          <h4 class="font-bold text-slate-800 text-sm">Тандоолор</h4>
+                          <div class="flex items-center justify-between text-sm py-2">
+                            <div>
+                              <p class="font-semibold text-slate-800">Автоматтык одобрялоо</p>
+                              <p class="text-xs text-slate-400">Жаңы арыздарды автоматтык түрдө кабыл алуу</p>
+                            </div>
+                            <input type="checkbox" id="set-autoapprove" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-600">
+                          </div>
+
+                          <div class="flex items-center justify-between text-sm py-2 border-t">
+                            <div>
+                              <p class="font-semibold text-slate-800">Техникалык иштер режими</p>
+                              <p class="text-xs text-slate-400">Сайтты убактылуу колдонуучуларга жабуу</p>
+                            </div>
+                            <input type="checkbox" id="set-maintenance" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-600">
+                          </div>
+                        </div>
+
+                        <button onclick="saveAdminSettings()" class="py-2.5 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors">
+                          Жөндөөлөрдү сактоо
+                        </button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION DETAIL DIALOG MODAL ==================== -->
+    <div id="admin-detail-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden card-animate">
+        <div class="bg-white rounded-2xl max-w-2xl w-full border shadow-xl flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-850">Арыздын деталдары</h3>
+                <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto space-y-6 text-sm text-slate-700 flex-1" id="modal-app-details-body">
+                <!-- Filled dynamically by script -->
+            </div>
+            
+            <div class="p-6 border-t bg-slate-50 flex flex-wrap gap-3 justify-end" id="modal-app-details-footer">
+                <!-- Filled dynamically by script -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADD USER DIALOG MODAL ==================== -->
+    <div id="admin-user-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden card-animate">
+        <div class="bg-white rounded-2xl max-w-md w-full border shadow-xl p-6">
+            <div class="flex items-center justify-between border-b pb-4 mb-4">
+                <h3 class="font-bold text-lg text-slate-850">Жаңы колдонуучу кошуу</h3>
+                <button onclick="closeUserModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Аты-жөнү</label>
+                    <input type="text" id="new-user-name" placeholder="Аты жана фамилиясы" class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Электрондук дареги (Email)</label>
+                    <input type="email" id="new-user-email" placeholder="example@oshsu.kg" class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Ролу</label>
+                    <select id="new-user-role" class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-600">
+                        <option value="operator">Оператор</option>
+                        <option value="moderator">Модератор</option>
+                        <option value="superadmin">Супер админ</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-6 justify-end border-t pt-4">
+                <button onclick="closeUserModal()" class="px-4 py-2 border rounded-lg hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors">
+                    Баш тартуу
+                </button>
+                <button onclick="saveNewUser()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors">
+                    Кошуу
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Database script -->
+    <script src="js/app.js"></script>
+    <script>
+        let currentDetailAppId = null;
+
+        // ==================== NAVIGATION ====================
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('main-content').classList.toggle('expanded');
+        }
+
+        function toggleMobileSidebar() {
+            document.getElementById('sidebar').classList.toggle('mobile-open');
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.sec-content').forEach(el => el.classList.add('hidden'));
+            // Remove active style from buttons
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('bg-slate-800', 'text-white'));
+            
+            // Show target section
+            document.getElementById(`sec-${sectionId}`).classList.remove('hidden');
+            // Make button active
+            document.getElementById(`btn-${sectionId}`).classList.add('bg-slate-800', 'text-white');
+
+            // Close mobile menu if open
+            document.getElementById('sidebar').classList.remove('mobile-open');
+
+            // Update header title text
+            const titleMap = {
+                dashboard: 'Информативдүү такта (Dashboard)',
+                applications: 'Арыздарды кабыл алуу жана кароо',
+                dormitories: 'Жатаканалардын бош орундарынын абалы',
+                students: 'Жатаканадагы студенттердин тизмеси',
+                users: 'Администрация кызматкерлери',
+                settings: 'Системаны башкаруу жөндөөлөрү'
+            };
+            document.getElementById('page-title-text').textContent = titleMap[sectionId] || 'Админ Панель';
+
+            // Rerenders corresponding sections
+            if (sectionId === 'dashboard') loadDashboardData();
+            if (sectionId === 'applications') loadApplicationsData();
+            if (sectionId === 'dormitories') loadDormitoriesData();
+            if (sectionId === 'students') loadStudentsData();
+            if (sectionId === 'users') loadUsersData();
+            if (sectionId === 'settings') loadSettingsData();
+        }
+
+        // ==================== DASHBOARD DATA ====================
+        function loadDashboardData() {
+            const apps = getApplications();
+            const dorms = getDormitories();
+
+            // Stats computations
+            const totalApps = apps.length;
+            const pendingApps = apps.filter(a => a.status === 'pending').length;
+            const approvedApps = apps.filter(a => a.status === 'approved').length;
+            
+            const totalCap = dorms.reduce((acc, d) => acc + d.capacity, 0);
+            const totalOcc = dorms.reduce((acc, d) => acc + d.occupied, 0);
+            const freeSeats = totalCap - totalOcc;
+
+            document.getElementById('stat-total-apps').textContent = totalApps;
+            document.getElementById('stat-pending-apps').textContent = pendingApps;
+            document.getElementById('stat-approved-apps').textContent = approvedApps;
+            document.getElementById('stat-free-seats').textContent = freeSeats;
+
+            // Occupancy HTML lists
+            let occupancyHTML = '';
+            dorms.forEach(d => {
+                const pct = Math.round((d.occupied / d.capacity) * 100);
+                let barColor = 'bg-emerald-500';
+                if (pct > 90) barColor = 'bg-rose-500';
+                else if (pct > 70) barColor = 'bg-amber-500';
+
+                occupancyHTML += `
+                    <div class="text-xs space-y-1">
+                        <div class="flex justify-between font-semibold text-slate-700">
+                            <span>${d.name}</span>
+                            <span class="text-slate-400">${d.occupied} / ${d.capacity} орун</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="${barColor} h-full rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('dash-dorms-occupancy').innerHTML = occupancyHTML;
+
+            // Recent applications list html
+            const sortedApps = [...apps].sort((a, b) => b.id - a.id).slice(0, 5);
+            let recentHTML = '';
+            
+            if (sortedApps.length === 0) {
+                recentHTML = `<div class="py-6 text-center text-slate-400">Жаңы арыздар жок</div>`;
+            } else {
+                sortedApps.forEach(a => {
+                    let badgeClass = 'bg-amber-50 text-amber-700 border-amber-100';
+                    let statusText = 'Күтүүдө';
+                    if (a.status === 'approved') {
+                        badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-100';
+                        statusText = 'Макулданды';
+                    } else if (a.status === 'rejected') {
+                        badgeClass = 'bg-rose-50 text-rose-700 border-rose-100';
+                        statusText = 'Баш тартылды';
+                    }
+
+                    recentHTML += `
+                        <div class="py-3 flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <p class="font-bold text-slate-800">${a.name}</p>
+                                <p class="text-xs text-slate-400">${a.faculty} • ${a.date}</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeClass}">${statusText}</span>
+                                <button onclick="openAppDetail(${a.id})" class="text-xs font-semibold text-blue-600 hover:underline">Кароо</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('dash-recent-apps').innerHTML = recentHTML;
+        }
+
+        // ==================== APPLICATIONS MANAGEMENT ====================
+        function loadApplicationsData() {
+            const apps = getApplications();
+            renderAppsTable(apps);
+        }
+
+        function renderAppsTable(apps) {
+            const tbody = document.getElementById('apps-table-body');
+            let html = '';
+
+            if (apps.length === 0) {
+                html = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Арыздар табылган жок</td></tr>`;
+            } else {
+                apps.forEach(a => {
+                    let badgeClass = 'bg-amber-100 text-amber-800';
+                    let statusText = 'Күтүүдө';
+                    if (a.status === 'approved') {
+                        badgeClass = 'bg-emerald-100 text-emerald-850';
+                        statusText = 'Орундалды';
+                    } else if (a.status === 'rejected') {
+                        badgeClass = 'bg-rose-100 text-rose-850';
+                        statusText = 'Баш тартылды';
+                    }
+
+                    html += `
+                        <tr class="border-b hover:bg-slate-50 text-slate-700">
+                            <td class="py-3.5 px-6">
+                                <div class="font-semibold text-slate-900">${a.name}</div>
+                                <div class="text-xs text-slate-400">${a.email}</div>
+                            </td>
+                            <td class="py-3.5 px-6">${a.faculty} (${a.year}-курс)</td>
+                            <td class="py-3.5 px-6 font-mono text-xs">${a.phone}</td>
+                            <td class="py-3.5 px-6">${a.dormitory}</td>
+                            <td class="py-3.5 px-6 text-center">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">${statusText}</span>
+                            </td>
+                            <td class="py-3.5 px-6 text-center text-xs text-slate-450">${a.date}</td>
+                            <td class="py-3.5 px-6 text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <button onclick="openAppDetail(${a.id})" title="Деталдуу кароо" class="p-1.5 hover:bg-slate-200 text-blue-600 rounded">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="deleteApplication(${a.id})" title="Өчүрүү" class="p-1.5 hover:bg-slate-200 text-red-650 rounded">
+                                        <i data-lucide="trash" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            tbody.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function filterAdminApps() {
+            const query = document.getElementById('app-search-input').value.toLowerCase();
+            const statusFilter = document.getElementById('app-filter-select').value;
+            const apps = getApplications();
+
+            const filtered = apps.filter(a => {
+                const matchesSearch = a.name.toLowerCase().includes(query) || a.phone.includes(query);
+                const matchesStatus = statusFilter === 'all' || a.status === statusFilter;
+                return matchesSearch && matchesStatus;
+            });
+
+            renderAppsTable(filtered);
+        }
+
+        function deleteApplication(id) {
+            if (confirm('Бул арызды тизмеден биротоло өчүрүүнү каалайсызбы?')) {
+                let apps = getApplications();
+                const deletedApp = apps.find(a => a.id === id);
+                
+                // If it was approved, decrement occupied seats in corresponding dorm
+                if (deletedApp && deletedApp.status === 'approved') {
+                    let dorms = getDormitories();
+                    const dormIdx = dorms.findIndex(d => d.id === deletedApp.dormitoryId);
+                    if (dormIdx !== -1 && dorms[dormIdx].occupied > 0) {
+                        dorms[dormIdx].occupied -= 1;
+                        saveDormitories(dorms);
+                    }
+                }
+
+                apps = apps.filter(a => a.id !== id);
+                saveApplications(apps);
+                
+                // If active student tab was using this ID, clean it
+                if (localStorage.getItem('oshmu_active_app_id') == id) {
+                    localStorage.removeItem('oshmu_active_app_id');
+                }
+
+                showToast('Өчүрүлдү', 'Арыз ийгиликтүү өчүрүлдү!', 'success');
+                loadApplicationsData();
+            }
+        }
+
+        // ==================== APPLICATION DETAIL MODAL ====================
+        function openAppDetail(id) {
+            currentDetailAppId = id;
+            const apps = getApplications();
+            const a = apps.find(item => item.id === id);
+            if (!a) return;
+
+            const modalBody = document.getElementById('modal-app-details-body');
+            const modalFooter = document.getElementById('modal-app-details-footer');
+            
+            // Build detail rows
+            let infoHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b pb-4">
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Студент:</span>
+                        <span class="font-bold text-slate-800 text-base">${a.name}</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Почтасы:</span>
+                        <span class="font-semibold text-slate-700">${a.email}</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Телефон номери:</span>
+                        <span class="font-mono text-slate-700">${a.phone}</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Студенттик ID:</span>
+                        <span class="font-mono text-slate-700">${a.studentInfo?.studentId || '-'}</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Факультети:</span>
+                        <span class="font-semibold text-slate-700">${a.faculty} (${a.year}-курс)</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Жашаган дареги:</span>
+                        <span class="font-semibold text-slate-700">${a.studentInfo?.address || '-'}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b pb-4">
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Тандалган жатакана:</span>
+                        <span class="font-bold text-slate-800">${a.dormitory}</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Атайын жеңилдиктер:</span>
+                        <span class="text-xs font-semibold">
+                            ${a.studentInfo?.isOrphan ? '<span class="bg-red-100 text-red-800 border border-red-200 px-2 py-0.5 rounded mr-1">Жетим</span>' : ''}
+                            ${a.studentInfo?.isDisabled ? '<span class="bg-purple-100 text-purple-800 border border-purple-200 px-2 py-0.5 rounded mr-1">Майыптыгы бар</span>' : ''}
+                            ${a.studentInfo?.isFromFarRegion ? '<span class="bg-blue-100 text-blue-800 border border-blue-200 px-2 py-0.5 rounded">Алыскы район</span>' : ''}
+                            ${!(a.studentInfo?.isOrphan || a.studentInfo?.isDisabled || a.studentInfo?.isFromFarRegion) ? '<span class="text-slate-400 font-normal">Жеңилдиктери жок</span>' : ''}
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Төлөм шифри:</span>
+                        <span class="font-mono bg-slate-100 px-2 py-1 rounded text-red-700 font-bold">${a.paymentCode || 'Түзүлө элек'}</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">Арыз датасы:</span>
+                        <span class="font-semibold text-slate-700">${a.date}</span>
+                    </div>
+                </div>
+            `;
+
+            // Document uploads grids
+            infoHTML += `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+                    <!-- Fluorography image -->
+                    <div class="space-y-2">
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">1. Флюорография справкасы:</span>
+                        ${a.fluorographyImage ? `
+                            <div class="border rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center p-2 h-48">
+                                <img src="${a.fluorographyImage}" alt="Флюорография" class="h-full object-contain cursor-zoom-in" onclick="window.open(this.src)">
+                            </div>
+                        ` : `
+                            <div class="border border-dashed rounded-xl h-48 flex items-center justify-center text-xs text-slate-400">Файл жүктөлө элек</div>
+                        `}
+                    </div>
+
+                    <!-- Payment check -->
+                    <div class="space-y-2">
+                        <span class="text-xs text-slate-400 block font-semibold uppercase">2. Төлөм чеги (Квитанция):</span>
+                        ${a.paymentReceipt ? `
+                            <div class="border rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center p-2 h-48">
+                                <img src="${a.paymentReceipt}" alt="Чек" class="h-full object-contain cursor-zoom-in" onclick="window.open(this.src)">
+                            </div>
+                        ` : `
+                            <div class="border border-dashed rounded-xl h-48 flex items-center justify-center text-xs text-slate-400">Файл жүктөлө элек</div>
+                        `}
+                    </div>
+                </div>
+            `;
+
+            modalBody.innerHTML = infoHTML;
+
+            // Footer action buttons
+            let footerHTML = '';
+            if (a.status !== 'approved') {
+                footerHTML += `
+                    <div class="flex items-center gap-2 mr-auto">
+                        <label class="text-xs font-semibold text-slate-500 uppercase">Бөлмө (Комната):</label>
+                        <input type="text" id="assign-room-input" placeholder="Мисалы: 105" class="w-20 px-2.5 py-1.5 border rounded-lg text-xs outline-none bg-white font-bold text-center">
+                    </div>
+                    <button onclick="approveApplication(${a.id})" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors">
+                        Макулдоо (Одобрялоо)
+                    </button>
+                `;
+            }
+            if (a.status !== 'rejected') {
+                footerHTML += `
+                    <button onclick="rejectApplication(${a.id})" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition-colors">
+                        Баш тартуу (Отклонить)
+                    </button>
+                `;
+            }
+            footerHTML += `
+                <button onclick="closeDetailModal()" class="px-4 py-2 border rounded-lg hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                    Жабуу
+                </button>
+            `;
+
+            modalFooter.innerHTML = footerHTML;
+            document.getElementById('admin-detail-modal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('admin-detail-modal').classList.add('hidden');
+            currentDetailAppId = null;
+        }
+
+        function approveApplication(id) {
+            const roomVal = document.getElementById('assign-room-input').value.trim();
+            if (!roomVal) {
+                alert('Сураныч, студентке бөлмө номерин (комната) дайындаңыз!');
+                return;
+            }
+
+            const apps = getApplications();
+            const idx = apps.findIndex(item => item.id === id);
+            if (idx === -1) return;
+
+            const originalStatus = apps[idx].status;
+            
+            // Update application
+            apps[idx].status = 'approved';
+            apps[idx].room = roomVal;
+            saveApplications(apps);
+
+            // Increment occupied count in corresponding dormitory
+            if (originalStatus !== 'approved') {
+                const dorms = getDormitories();
+                const dormIdx = dorms.findIndex(d => d.id === apps[idx].dormitoryId);
+                if (dormIdx !== -1) {
+                    dorms[dormIdx].occupied = parseInt(dorms[dormIdx].occupied || 0) + 1;
+                    saveDormitories(dorms);
+                }
+            }
+
+            // Sync active student app state if it matches the current logged in student
+            if (localStorage.getItem('oshmu_active_app_id') == id) {
+                localStorage.setItem('oshmu_active_app_status', 'approved'); // just simple helper
+            }
+
+            showToast('Макулдалды', 'Студенттин арызы макулдалды жана бөлмө дайындалды!', 'success');
+            closeDetailModal();
+            loadApplicationsData();
+        }
+
+        function rejectApplication(id) {
+            if (!confirm('Бул арызга баш тартууга ишенесизби?')) return;
+
+            const apps = getApplications();
+            const idx = apps.findIndex(item => item.id === id);
+            if (idx === -1) return;
+
+            const originalStatus = apps[idx].status;
+
+            apps[idx].status = 'rejected';
+            apps[idx].room = null;
+            saveApplications(apps);
+
+            // Decrement occupied count in corresponding dormitory if it was previously approved
+            if (originalStatus === 'approved') {
+                const dorms = getDormitories();
+                const dormIdx = dorms.findIndex(d => d.id === apps[idx].dormitoryId);
+                if (dormIdx !== -1 && dorms[dormIdx].occupied > 0) {
+                    dorms[dormIdx].occupied -= 1;
+                    saveDormitories(dorms);
+                }
+            }
+
+            showToast('Баш тартылды', 'Студенттин арызынан баш тартылды!', 'success');
+            closeDetailModal();
+            loadApplicationsData();
+        }
+
+        // ==================== DORMITORIES LIST ====================
+        function loadDormitoriesData() {
+            const dorms = getDormitories();
+            const grid = document.getElementById('dorms-admin-grid');
+            let html = '';
+
+            dorms.forEach(d => {
+                const pct = Math.round((d.occupied / d.capacity) * 100);
+                let progressColor = 'bg-emerald-500';
+                if (pct > 90) progressColor = 'bg-rose-500';
+                else if (pct > 70) progressColor = 'bg-amber-500';
+
+                html += `
+                    <div class="bg-white rounded-xl border p-5 shadow-sm space-y-4">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base leading-tight">${d.name}</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">${d.address}</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-bold border">${pct}%</span>
+                        </div>
+
+                        <div class="space-y-1.5 text-xs text-slate-500">
+                            <p>Комендант: <strong class="text-slate-700">${d.manager}</strong></p>
+                            <p>Тел: <strong class="text-slate-700">${d.phone}</strong></p>
+                            <p>Бош орундар: <strong class="text-red-700">${d.capacity - d.occupied} / ${d.capacity}</strong></p>
+                        </div>
+
+                        <!-- Progress Occupancy -->
+                        <div class="space-y-1 text-xs">
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div class="${progressColor} h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1 pt-1.5">
+                            ${d.facilities.map(f => {
+                              const label = f === 'wifi' ? 'Wi-Fi' : f === 'hot_water' ? 'Ысык суу' : f === 'kitchen' ? 'Ашкана' : f === 'laundry' ? 'Кир жуу' : 'Спорт';
+                              return `<span class="bg-slate-100 text-slate-500 text-[10px] px-2 py-0.5 rounded font-medium">${label}</span>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        // ==================== ACTIVE APPROVED STUDENTS ====================
+        function loadStudentsData() {
+            const apps = getApplications();
+            const approvedApps = apps.filter(a => a.status === 'approved');
+            renderStudentsTable(approvedApps);
+        }
+
+        function renderStudentsTable(approvedApps) {
+            const tbody = document.getElementById('students-table-body');
+            let html = '';
+
+            if (approvedApps.length === 0) {
+                html = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Активдүү студенттер тизмеси бош</td></tr>`;
+            } else {
+                approvedApps.forEach(s => {
+                    html += `
+                        <tr class="border-b hover:bg-slate-50 text-slate-700 text-sm">
+                            <td class="py-3.5 px-6">
+                                <div class="font-semibold text-slate-900">${s.name}</div>
+                                <div class="text-xs text-slate-400">${s.email}</div>
+                            </td>
+                            <td class="py-3.5 px-6">${s.faculty} (${s.year}-курс)</td>
+                            <td class="py-3.5 px-6 font-medium">${s.dormitory || '-'}</td>
+                            <td class="py-3.5 px-6 text-center font-bold text-red-700">${s.room || '-'}</td>
+                            <td class="py-3.5 px-6 text-center font-mono text-xs">${s.phone}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            tbody.innerHTML = html;
+        }
+
+        function filterAdminStudents() {
+            const query = document.getElementById('student-search-input').value.toLowerCase();
+            const apps = getApplications();
+            const approved = apps.filter(a => a.status === 'approved');
+
+            const filtered = approved.filter(s => {
+                return s.name.toLowerCase().includes(query) || s.phone.includes(query) || (s.room && s.room.includes(query));
+            });
+
+            renderStudentsTable(filtered);
+        }
+
+        // ==================== SYSTEM USERS ====================
+        function loadUsersData() {
+            const users = getUsers();
+            const tbody = document.getElementById('users-table-body');
+            let html = '';
+
+            users.forEach(u => {
+                let roleBadge = 'bg-slate-100 text-slate-700 border-slate-200';
+                let roleText = 'Оператор';
+                if (u.role === 'superadmin') {
+                    roleBadge = 'bg-purple-100 text-purple-800 border-purple-200';
+                    roleText = 'Супер админ';
+                } else if (u.role === 'moderator') {
+                    roleBadge = 'bg-blue-100 text-blue-800 border-blue-200';
+                    roleText = 'Модератор';
+                }
+
+                const isActive = u.status === 'active';
+                const statusBadge = isActive 
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200' 
+                    : 'bg-rose-100 text-rose-800 border-rose-200';
+                const statusText = isActive ? 'Активдүү' : 'Блоктолгон';
+
+                html += `
+                    <tr class="border-b hover:bg-slate-50 text-slate-700 text-sm">
+                        <td class="py-3.5 px-6 font-semibold text-slate-900">${u.name}</td>
+                        <td class="py-3.5 px-6 font-mono text-xs">${u.email}</td>
+                        <td class="py-3.5 px-6">
+                            <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${roleBadge}">${roleText}</span>
+                        </td>
+                        <td class="py-3.5 px-6 text-center text-xs text-slate-400">${u.lastLogin}</td>
+                        <td class="py-3.5 px-6 text-center">
+                            <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${statusBadge}">${statusText}</span>
+                        </td>
+                        <td class="py-3.5 px-6 text-center">
+                            <button onclick="toggleUserStatus(${u.id})" class="px-3 py-1.5 rounded border text-xs font-semibold transition-colors ${
+                              isActive ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                            }">
+                                ${isActive ? 'Блоктоо' : 'Активдештирүү'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function toggleUserStatus(id) {
+            const users = getUsers();
+            const idx = users.findIndex(u => u.id === id);
+            if (idx === -1) return;
+
+            users[idx].status = users[idx].status === 'active' ? 'inactive' : 'active';
+            saveUsers(users);
+            
+            showToast('Статус өзгөрдү', 'Колдонуучунун статусу ийгиликтүү жаңыртылды!', 'success');
+            loadUsersData();
+        }
+
+        function openAddUserModal() {
+            document.getElementById('new-user-name').value = '';
+            document.getElementById('new-user-email').value = '';
+            document.getElementById('new-user-role').value = 'operator';
+            document.getElementById('admin-user-modal').classList.remove('hidden');
+        }
+
+        function closeUserModal() {
+            document.getElementById('admin-user-modal').classList.add('hidden');
+        }
+
+        function saveNewUser() {
+            const name = document.getElementById('new-user-name').value.trim();
+            const email = document.getElementById('new-user-email').value.trim();
+            const role = document.getElementById('new-user-role').value;
+
+            if (!name || !email) {
+                alert('Сураныч, бардык талааларды толтуруңуз!');
+                return;
+            }
+
+            const users = getUsers();
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                role,
+                lastLogin: '-',
+                status: 'active'
+            };
+
+            users.push(newUser);
+            saveUsers(users);
+
+            showToast('Кошулду', 'Жаңы кызматкер ийгиликтүү кошулду!', 'success');
+            closeUserModal();
+            loadUsersData();
+        }
+
+        // ==================== SYSTEM SETTINGS ====================
+        function loadSettingsData() {
+            const set = getSettings();
+            
+            document.getElementById('set-sitename').value = set.siteName;
+            document.getElementById('set-email').value = set.contactEmail;
+            document.getElementById('set-phone').value = set.contactPhone;
+            document.getElementById('set-maxapps').value = set.maxApps;
+            document.getElementById('set-autoapprove').checked = set.autoApprove;
+            document.getElementById('set-maintenance').checked = set.maintenance;
+        }
+
+        function saveAdminSettings() {
+            const set = {
+                siteName: document.getElementById('set-sitename').value.trim(),
+                contactEmail: document.getElementById('set-email').value.trim(),
+                contactPhone: document.getElementById('set-phone').value.trim(),
+                maxApps: document.getElementById('set-maxapps').value,
+                autoApprove: document.getElementById('set-autoapprove').checked,
+                maintenance: document.getElementById('set-maintenance').checked
+            };
+
+            saveSettings(set);
+            showToast('Сакталды', 'Системалык жөндөөлөр ийгиликтүү сакталды!', 'success');
+        }
+
+        // ==================== LOGOUT ====================
+        function adminLogout() {
+            if (confirm('Чын эле админ панелден чыгууну каалайсызбы?')) {
+                sessionStorage.removeItem('oshmu_admin_auth');
+                sessionStorage.removeItem('oshmu_admin_login_time');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // ==================== LOAD ROOT INITIALIZER ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboardData();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

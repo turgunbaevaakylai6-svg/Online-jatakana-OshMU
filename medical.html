@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ky">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Медициналык кароо - ОшМУ Жатакана Порталы</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              border: '#e2e8f0',
+              input: '#e2e8f0',
+              ring: '#b91c1c',
+              background: '#ffffff',
+              foreground: '#0f172a',
+              primary: {
+                DEFAULT: '#b91c1c',
+                foreground: '#ffffff',
+              },
+              muted: {
+                DEFAULT: '#f1f5f9',
+                foreground: '#64748b',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+      body { font-family: 'Inter', sans-serif; }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Header will be rendered dynamically by app.js -->
+
+    <!-- Main Content -->
+    <main class="flex-1 py-8">
+      <div class="container mx-auto px-4 max-w-3xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+          <h1 class="text-3xl font-bold mb-3 text-slate-800">Медициналык кароо</h1>
+          <p class="text-slate-500">
+            Жатаканага жайгашуу үчүн флюорографиядан өткөнүңүздү тастыктоочу чек же сүрөттү жүктөңүз
+          </p>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="flex items-center justify-center gap-2 mb-8">
+          <a href="application.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">1. Арыз</a>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-700 text-white text-xs font-semibold">2. Мед. кароо</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border text-slate-500 text-xs font-semibold">3. Төлөм</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border text-slate-500 text-xs font-semibold">4. Пропуск</span>
+        </div>
+
+        <div id="medical-content">
+          <!-- Rendered dynamically by Javascript -->
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer will be rendered dynamically by app.js -->
+
+    <!-- Core App JS -->
+    <script src="js/app.js"></script>
+    <script>
+      function renderMedicalState() {
+        const activeApp = getActiveApplication();
+        const contentDiv = document.getElementById('medical-content');
+
+        if (!activeApp || activeApp.status === 'edit-mode') {
+          // ==================== ERROR STATE: NO ACTIVE APP ====================
+          contentDiv.innerHTML = `
+            <div class="bg-white rounded-2xl border p-8 shadow-sm text-center card-animate max-w-xl mx-auto">
+              <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-600">
+                <i data-lucide="alert-circle" class="w-8 h-8"></i>
+              </div>
+              <h2 class="text-xl font-bold text-slate-800 mb-2">Арыз толтурулган жок</h2>
+              <p class="text-slate-500 mb-6">
+                Медициналык кароодон өтүү үчүн алгач биринчи кадамды аяктап, арызыңызды толтуруп жөнөтүңүз.
+              </p>
+              <a href="application.html" class="inline-flex items-center justify-center px-6 py-2.5 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg transition-colors">
+                Арыз толтурууга өтүү
+                <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+              </a>
+            </div>
+          `;
+        } else {
+          // ==================== MAIN CONTENT STATE ====================
+          const imageUploaded = !!activeApp.fluorographyImage;
+          const clinicName = activeApp.medicalClinic || '';
+          const medicalDate = activeApp.medicalDate || '';
+          const doctorName = activeApp.medicalDoctor || '';
+          
+          contentDiv.innerHTML = `
+            <!-- Info Card with Blue Background -->
+            <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl border border-blue-200 p-6 mb-6 card-animate">
+              <div class="flex gap-4">
+                <div class="w-12 h-12 bg-blue-200 rounded-full flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="info" class="w-6 h-6 text-blue-700"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-blue-900 text-base mb-3">Маанилүү маалымат</h3>
+                  <ul class="space-y-2 text-sm text-blue-800">
+                    <li class="flex items-start gap-2">
+                      <i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0"></i>
+                      <span>Флюорография сүрөтү же справкасы акыркы 6 айдын ичинде алынган болушу керек.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0"></i>
+                      <span>Жүктөлгөн документтин сүрөтү так, бардык жазуулары окула турган болушу зарыл.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0"></i>
+                      <span>Жол берилген файлдын форматтары: JPG, PNG. Максималдуу өлчөмү: 5MB.</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Medical Details Form -->
+            <div class="bg-white rounded-xl border p-6 shadow-sm mb-6">
+              <h3 class="font-bold text-slate-800 text-base flex items-center gap-2 mb-5">
+                <i data-lucide="clipboard-list" class="w-5 h-5 text-red-700"></i>
+                Медициналык маалымат
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Клиниканын аты</label>
+                  <input type="text" id="med-clinic" placeholder="Дерс.полякклиника же фамилиясы" value="${clinicName}" class="w-full px-3 py-2.5 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" onchange="updateMedicalData()">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Осмотр датасы</label>
+                  <input type="date" id="med-date" value="${medicalDate}" class="w-full px-3 py-2.5 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" onchange="updateMedicalData()">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Врачтын аты</label>
+                  <input type="text" id="med-doctor" placeholder="Врачтын аты жана фамилиясы" value="${doctorName}" class="w-full px-3 py-2.5 border rounded-lg text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" onchange="updateMedicalData()">
+                </div>
+              </div>
+            </div>
+
+            <!-- Upload Card -->
+            <div class="bg-white rounded-xl border p-6 shadow-sm">
+              <h3 class="font-bold text-slate-800 text-base flex items-center gap-2 mb-4">
+                <i data-lucide="file-image" class="w-5 h-5 text-red-700"></i>
+                Флюорографияны жүктөө
+              </h3>
+              
+              ${!imageUploaded ? `
+                <!-- Dropzone Area -->
+                <div ondragover="event.preventDefault()" ondrop="handleFileDrop(event)" onclick="triggerFileInput()" class="border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center hover:border-red-700 hover:bg-red-50/30 cursor-pointer transition-all duration-300">
+                  <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                    <i data-lucide="upload" class="w-8 h-8"></i>
+                  </div>
+                  <p class="font-semibold text-slate-800 mb-1 text-sm">Сүрөттү бул жерге сүйрөп келиңиз же чыкылдатыңыз</p>
+                  <p class="text-xs text-slate-400">PNG же JPG форматтарында, 5MB чейин</p>
+                  <input type="file" id="file-input" accept="image/*" onchange="handleFileChange(event)" class="hidden">
+                </div>
+              ` : `
+                <!-- Preview Area -->
+                <div class="space-y-4">
+                  <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex items-center gap-3 text-emerald-800 text-sm shadow-sm">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 flex-shrink-0"></i>
+                    <span class="font-semibold">Сүрөт ийгиликтүү жүктөлдү!</span>
+                  </div>
+                  
+                  <div class="relative border-2 border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center p-4">
+                    <img src="${activeApp.fluorographyImage}" alt="Флюорография" class="max-h-96 rounded-lg shadow-sm border object-contain">
+                    <button onclick="removeImage()" class="absolute top-4 right-4 w-9 h-9 bg-red-700 text-white rounded-full flex items-center justify-center hover:bg-red-800 transition-colors shadow-lg shadow-red-900/30">
+                      <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            <!-- Next Step Redirect Card -->
+            ${imageUploaded ? `
+              <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl border border-emerald-300 p-6 shadow-sm mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 card-animate">
+                <div class="flex gap-3 items-center flex-1">
+                  <div class="w-10 h-10 bg-emerald-200 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="arrow-right" class="w-5 h-5 text-emerald-700"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-emerald-900 text-sm">Кийинки кадам: Төлөм</h4>
+                    <p class="text-xs text-emerald-700 mt-0.5">Сиз флюорография жүктөдүңүз. Азыр төлөм шифрин алуу керек</p>
+                  </div>
+                </div>
+                <a href="payment.html" class="inline-flex items-center justify-center px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition-all shadow-md hover:shadow-lg flex-shrink-0">
+                  Төлөмгө өтүү
+                  <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+                </a>
+              </div>
+            ` : ''}
+          `;
+        }
+        
+        lucide.createIcons();
+      }
+
+      function triggerFileInput() {
+        document.getElementById('file-input').click();
+      }
+
+      function handleFileChange(e) {
+        const file = e.target.files[0];
+        processImageFile(file);
+      }
+
+      function handleFileDrop(e) {
+        e.preventDefault();
+        const file = e.dataTransfer.files[0];
+        processImageFile(file);
+      }
+
+      function processImageFile(file) {
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+          showToast('Формат катасы', 'Сураныч, сүрөт файлын гана тандаңыз!', 'error');
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          showToast('Өлчөм катасы', 'Сүрөттүн өлчөмү 5MBдан ашпашы керек!', 'error');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          const base64Image = event.target.result;
+          // Save image in active application state
+          updateActiveApplication({ fluorographyImage: base64Image });
+          showToast('Ийгилик', 'Флюорография сүрөтү ийгиликтүү жүктөлдү!', 'success');
+          renderMedicalState();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function removeImage() {
+        if (confirm('Жүктөлгөн флюорография сүрөтүн өчүрүүнү каалайсызбы?')) {
+          updateActiveApplication({ fluorographyImage: null });
+          showToast('Ийгилик', 'Флюорография өчүрүлдү', 'success');
+          renderMedicalState();
+        }
+      }
+
+      function updateMedicalData() {
+        const clinicName = document.getElementById('med-clinic')?.value || '';
+        const medicalDate = document.getElementById('med-date')?.value || '';
+        const doctorName = document.getElementById('med-doctor')?.value || '';
+        
+        updateActiveApplication({
+          medicalClinic: clinicName,
+          medicalDate: medicalDate,
+          medicalDoctor: doctorName
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderMedicalState();
+      });
+    </script>
+  </body>
+</html>

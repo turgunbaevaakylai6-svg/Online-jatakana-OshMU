@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ky">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Жатаканалар - ОшМУ Жатакана Порталы</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              border: '#e2e8f0',
+              input: '#e2e8f0',
+              ring: '#b91c1c',
+              background: '#ffffff',
+              foreground: '#0f172a',
+              primary: {
+                DEFAULT: '#b91c1c',
+                foreground: '#ffffff',
+              },
+              muted: {
+                DEFAULT: '#f1f5f9',
+                foreground: '#64748b',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+      body { font-family: 'Inter', sans-serif; }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Header will be rendered dynamically by app.js -->
+
+    <!-- Main Content -->
+    <main class="flex-1 py-8">
+      <div class="container mx-auto px-4">
+        <!-- Header Section -->
+        <div class="text-center mb-12">
+          <h1 class="text-3xl md:text-4xl font-bold mb-4 text-slate-800">Жатаканалар</h1>
+          <p class="text-slate-500 max-w-2xl mx-auto">
+            ОшМУнун 7 жатаканасынын ичинен өзүңүзгө ылайыктуусун тандаңыз. Бардык жатаканалар заманбап стандарттарга жана студенттердин жашоо эрежелерине ылайык жабдылган.
+          </p>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+          <div class="bg-white p-6 rounded-xl border text-center shadow-sm">
+            <p class="text-3xl font-bold text-red-700">7</p>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider mt-1">Жатакана</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border text-center shadow-sm">
+            <p class="text-3xl font-bold text-red-700">1796</p>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider mt-1">Жалпы орун</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border text-center shadow-sm">
+            <p class="text-3xl font-bold text-red-700">4</p>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider mt-1">Этаж</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border text-center shadow-sm">
+            <p class="text-3xl font-bold text-red-700">24/7</p>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider mt-1">Коопсуздук</p>
+          </div>
+        </div>
+
+        <!-- Features Icons Header -->
+        <div class="flex flex-wrap justify-center gap-4 mb-12">
+          <div class="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-full border text-slate-700 text-xs font-semibold">
+            <i data-lucide="bed" class="w-4 h-4 text-red-700"></i>
+            Уктоочу орун
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-full border text-slate-700 text-xs font-semibold">
+            <i data-lucide="droplets" class="w-4 h-4 text-red-700"></i>
+            Ысык суу
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-full border text-slate-700 text-xs font-semibold">
+            <i data-lucide="utensils" class="w-4 h-4 text-red-700"></i>
+            Ашкана
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-full border text-slate-700 text-xs font-semibold">
+            <i data-lucide="wifi" class="w-4 h-4 text-red-700"></i>
+            Интернет
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-full border text-slate-700 text-xs font-semibold">
+            <i data-lucide="shield" class="w-4 h-4 text-red-700"></i>
+            Коопсуздук
+          </div>
+        </div>
+
+        <!-- Dormitories Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="dorms-container">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Addresses Table -->
+        <div class="bg-white rounded-xl border mt-12 overflow-hidden shadow-sm">
+          <div class="p-6 border-b">
+            <h2 class="font-bold text-lg text-slate-800">Жатаканалардын даректери жана маалыматы</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="bg-slate-50 border-b text-slate-500 font-semibold uppercase text-xs">
+                  <th class="py-3.5 px-6">Жатакана</th>
+                  <th class="py-3.5 px-6">Жайгашкан адреси</th>
+                  <th class="py-3.5 px-6">Комендант</th>
+                  <th class="py-3.5 px-6">Сумма (1 айга)</th>
+                  <th class="py-3.5 px-6 text-center">Бош орундар</th>
+                </tr>
+              </thead>
+              <tbody id="dorms-table-body">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selection Confirm Dialog Modal -->
+      <div id="selection-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden card-animate">
+        <div class="bg-white rounded-2xl max-w-md w-full border shadow-xl p-6">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 bg-emerald-100 rounded-full flex flex-shrink-0 items-center justify-center text-emerald-600">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-lg text-slate-850 mb-2">Жатакана тандалды</h3>
+              <p id="modal-description" class="text-sm text-slate-500 leading-relaxed mb-4">
+                Жатакана ийгиликтүү тандалды. Эми арыз толтуруу баракчасына өтүп, маалыматыңызды киргизиңиз.
+              </p>
+              <div id="modal-details" class="bg-slate-50 p-4 rounded-xl border text-sm mb-6 space-y-1 text-slate-600">
+                <!-- Filled dynamically -->
+              </div>
+              <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 px-4 py-2 border rounded-lg hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors">
+                  Жабуу
+                </button>
+                <a href="application.html" class="flex-1 inline-flex items-center justify-center px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-sm font-semibold rounded-lg transition-colors">
+                  Арыз толтуруу
+                  <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer will be rendered dynamically by app.js -->
+
+    <!-- Core App JS -->
+    <script src="js/app.js"></script>
+    <script>
+      let selectedDormId = null;
+
+      function renderDormitoriesPage() {
+        const dorms = getDormitories();
+        const activeApp = getActiveApplication();
+        const container = document.getElementById('dorms-container');
+        const tableBody = document.getElementById('dorms-table-body');
+        
+        let containerHTML = '';
+        let tableHTML = '';
+
+        // Determine currently selected dormitory from active student app OR temporary memory
+        const currentSelectedId = activeApp ? activeApp.dormitoryId : localStorage.getItem('oshmu_temp_dormitory_id');
+
+        dorms.forEach(dorm => {
+          const isSelected = currentSelectedId === dorm.id;
+          const occupiedPercent = Math.round((dorm.occupied / dorm.capacity) * 100);
+          const isFull = occupiedPercent >= 100;
+          const freeSeats = dorm.capacity - dorm.occupied;
+
+          // Color based on capacity status
+          let statusBadgeClass = 'bg-emerald-100 text-emerald-800';
+          let progressColorClass = 'bg-emerald-600';
+          if (occupiedPercent > 90) {
+            statusBadgeClass = 'bg-rose-100 text-rose-800';
+            progressColorClass = 'bg-rose-600';
+          } else if (occupiedPercent > 70) {
+            statusBadgeClass = 'bg-amber-100 text-amber-800';
+            progressColorClass = 'bg-amber-600';
+          }
+
+          containerHTML += `
+            <div class="bg-white rounded-xl border overflow-hidden shadow-sm hover-lift flex flex-col">
+              <div class="h-44 relative img-zoom bg-slate-100">
+                <img src="${dorm.image}" alt="${dorm.name}" class="w-full h-full object-cover">
+                ${isSelected ? `
+                  <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-md">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    Тандалды
+                  </span>
+                ` : ''}
+              </div>
+              <div class="p-5 flex-1 flex flex-col">
+                <h3 class="font-bold text-slate-800 text-base mb-2">${dorm.name}</h3>
+                
+                <div class="space-y-2.5 text-xs text-slate-500 mb-5">
+                  <p class="flex items-start gap-1.5">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0"></i>
+                    <span>${dorm.address}</span>
+                  </p>
+                  <p class="flex items-center gap-1.5">
+                    <i data-lucide="users" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+                    <span>Бош орундар: <strong>${freeSeats} / ${dorm.capacity}</strong></span>
+                  </p>
+                  <p class="flex items-center gap-1.5">
+                    <i data-lucide="phone" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+                    <a href="tel:${dorm.phone}" class="text-red-700 hover:underline">${dorm.phone}</a>
+                  </p>
+                </div>
+
+                <!-- Progress occupied -->
+                <div class="mb-5 text-xs">
+                  <div class="flex justify-between font-medium text-slate-600 mb-1">
+                    <span>Толуктугу</span>
+                    <span>${occupiedPercent}%</span>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div class="${progressColorClass} h-full rounded-full" style="width: ${occupiedPercent}%"></div>
+                  </div>
+                </div>
+
+                <!-- Facilities tags -->
+                <div class="flex flex-wrap gap-1 mb-6 mt-auto">
+                  ${dorm.facilities.slice(0, 3).map(f => {
+                    const label = f === 'wifi' ? 'Wi-Fi' : f === 'hot_water' ? 'Ысык суу' : f === 'kitchen' ? 'Ашкана' : f === 'laundry' ? 'Кир жуу' : 'Спортзал';
+                    return `<span class="bg-slate-100 text-slate-600 text-[10px] px-2 py-0.5 rounded font-medium">${label}</span>`;
+                  }).join('')}
+                </div>
+
+                <button onclick="selectDormitory('${dorm.id}')" class="w-full py-2 px-4 rounded-lg text-sm font-semibold transition-colors ${
+                  isSelected 
+                    ? 'border border-emerald-600 text-emerald-600 bg-emerald-50 hover:bg-emerald-100' 
+                    : 'bg-red-700 hover:bg-red-800 text-white'
+                }">
+                  ${isSelected ? 'Тандалды (Өзгөртүү)' : 'Тандоо'}
+                </button>
+              </div>
+            </div>
+          `;
+
+          tableHTML += `
+            <tr class="border-b hover:bg-slate-50 text-slate-700">
+              <td class="py-3.5 px-6 font-semibold text-slate-900">${dorm.name}</td>
+              <td class="py-3.5 px-6">${dorm.address}</td>
+              <td class="py-3.5 px-6 font-medium">${dorm.manager} (${dorm.phone})</td>
+              <td class="py-3.5 px-6 font-semibold">3 500 сом</td>
+              <td class="py-3.5 px-6 text-center">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadgeClass}">
+                  ${freeSeats} орун бош
+                </span>
+              </td>
+            </tr>
+          `;
+        });
+
+        container.innerHTML = containerHTML;
+        tableBody.innerHTML = tableHTML;
+        
+        lucide.createIcons();
+      }
+
+      function selectDormitory(id) {
+        const dorms = getDormitories();
+        const selectedDorm = dorms.find(d => d.id === id);
+        if (!selectedDorm) return;
+
+        // Save selected dormitory ID in localStorage
+        const activeApp = getActiveApplication();
+        if (activeApp) {
+          // If application already exists, update it
+          updateActiveApplication({ dormitoryId: id, dormitory: selectedDorm.name });
+        } else {
+          // Otherwise save temporary selection for when they load the application form
+          localStorage.setItem('oshmu_temp_dormitory_id', id);
+        }
+
+        // Open confirm modal
+        document.getElementById('modal-details').innerHTML = `
+          <p><strong>Жатакана:</strong> ${selectedDorm.name}</p>
+          <p><strong>Комендант:</strong> ${selectedDorm.manager}</p>
+          <p><strong>Дареги:</strong> ${selectedDorm.address}</p>
+          <p><strong>Байланыш номери:</strong> ${selectedDorm.phone}</p>
+        `;
+
+        document.getElementById('selection-modal').classList.remove('hidden');
+        renderDormitoriesPage();
+      }
+
+      function closeModal() {
+        document.getElementById('selection-modal').classList.add('hidden');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderDormitoriesPage();
+      });
+    </script>
+  </body>
+</html>

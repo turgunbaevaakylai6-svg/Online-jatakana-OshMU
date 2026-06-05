@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ky">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Пропуск алуу - ОшМУ Жатакана Порталы</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              border: '#e2e8f0',
+              input: '#e2e8f0',
+              ring: '#b91c1c',
+              background: '#ffffff',
+              foreground: '#0f172a',
+              primary: {
+                DEFAULT: '#b91c1c',
+                foreground: '#ffffff',
+              },
+              muted: {
+                DEFAULT: '#f1f5f9',
+                foreground: '#64748b',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+      body { font-family: 'Inter', sans-serif; }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Header will be rendered dynamically by app.js -->
+
+    <!-- Main Content -->
+    <main class="flex-1 py-8">
+      <div class="container mx-auto px-4 max-w-3xl">
+        <!-- Header -->
+        <div class="text-center mb-8 print:hidden">
+          <h1 class="text-3xl font-bold mb-3 text-slate-800">Пропуск алуу</h1>
+          <p class="text-slate-500">
+            Жатаканага кирүү жана жайгашуу үчүн пропускуңузду басып чыгарыңыз
+          </p>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="flex items-center justify-center gap-2 mb-8 print:hidden">
+          <a href="application.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">1. Арыз</a>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <a href="medical.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">2. Мед. кароо</a>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <a href="payment.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">3. Төлөм</a>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-700 text-white text-xs font-semibold">4. Пропуск</span>
+        </div>
+
+        <!-- Info Alert Card -->
+        <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl border border-purple-200 p-6 mb-8 print:hidden card-animate">
+          <div class="flex gap-4">
+            <div class="w-12 h-12 bg-purple-200 rounded-full flex items-center justify-center flex-shrink-0">
+              <i data-lucide="lightbulb" class="w-6 h-6 text-purple-700"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-purple-900 text-base mb-2">Пропуск жөнүндө</h3>
+              <ul class="space-y-1 text-sm text-purple-800">
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-600"></i>
+                  <span>Администрация макулдаган соң пропуск автоматтык түрдө даяр болот</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-600"></i>
+                  <span>Пропусту басып чыгарып же телефонго сактап, комендантка көрсөтүңүз</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-600"></i>
+                  <span>Паспорт же студенттик билетиңизди даярдап алыңыз</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="pass-content">
+          <!-- Rendered dynamically by Javascript -->
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer will be rendered dynamically by app.js -->
+
+    <!-- Core App JS -->
+    <script src="js/app.js"></script>
+    <script>
+      function renderPassState() {
+        const activeApp = getActiveApplication();
+        const contentDiv = document.getElementById('pass-content');
+
+        if (!activeApp || activeApp.status === 'edit-mode') {
+          // ==================== ERROR STATE 1: NO ACTIVE APP ====================
+          contentDiv.innerHTML = `
+            <div class="bg-white rounded-2xl border p-8 shadow-sm text-center card-animate max-w-xl mx-auto print:hidden">
+              <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-600">
+                <i data-lucide="alert-circle" class="w-8 h-8"></i>
+              </div>
+              <h2 class="text-xl font-bold text-slate-800 mb-2">Арыз толтурулган жок</h2>
+              <p class="text-slate-500 mb-6">
+                Пропуск алуу үчүн алгач биринчи кадамды аяктап, арызыңызды толтуруп жөнөтүңүз.
+              </p>
+              <a href="application.html" class="inline-flex items-center justify-center px-6 py-2.5 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg transition-colors">
+                Арыз толтурууга өтүү
+                <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+              </a>
+            </div>
+          `;
+        } else if (!activeApp.paymentReceipt) {
+          // ==================== ERROR STATE 2: NO PAYMENT RECEIPT ====================
+          contentDiv.innerHTML = `
+            <div class="bg-white rounded-2xl border p-8 shadow-sm text-center card-animate max-w-xl mx-auto print:hidden">
+              <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-600">
+                <i data-lucide="alert-circle" class="w-8 h-8"></i>
+              </div>
+              <h2 class="text-xl font-bold text-slate-800 mb-2">Төлөм жүргүзүлгөн жок</h2>
+              <p class="text-slate-500 mb-6">
+                Пропуск алуу үчүн жатакана акысын төлөп, анын квитанциясын тутумга жүктөшүңүз зарыл.
+              </p>
+              <a href="payment.html" class="inline-flex items-center justify-center px-6 py-2.5 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg transition-colors">
+                Төлөм бөлүмүнө өтүү
+                <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+              </a>
+            </div>
+          `;
+        } else if (activeApp.status === 'pending' || activeApp.status === 'rejected') {
+          // ==================== WAITING STATE: NOT YET APPROVED BY ADMIN ====================
+          contentDiv.innerHTML = `
+            <div class="bg-white rounded-2xl border p-8 shadow-sm text-center card-animate max-w-xl mx-auto print:hidden">
+              <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-600">
+                <i data-lucide="refresh-cw" class="w-8 h-8 spinner"></i>
+              </div>
+              <h2 class="text-xl font-bold text-slate-800 mb-2">Арыз каралууда</h2>
+              <p class="text-slate-500 mb-6 leading-relaxed text-sm">
+                Сиздин арызыңыз жана төлөмүңүз кабыл алынды. Азыркы учурда администрация тарабынан текшерилип жатат. Администрация арызды бекитип, бөлмө номерин дайындаганда, бул баракчада пропускуңуз автоматтык түрдө даяр болот.
+              </p>
+              
+              <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-left text-sm text-blue-700 mb-8 space-y-1.5">
+                <p class="font-bold flex items-center gap-1.5"><i data-lucide="info" class="w-4 h-4"></i> Кийинки кадамдар:</p>
+                <p>1. Паспорт же студенттик билетиңизди даярдаңыз.</p>
+                <p>2. Тастыктоо келген соң пропусту басып чыгарып, тиешелүү комендантка кайрылыңыз.</p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="simulateApproval()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  Кароону симуляциялоо (Одобрялоо)
+                </button>
+                <a href="admin.html" class="px-5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                  Админ панелге баруу
+                </a>
+              </div>
+            </div>
+          `;
+        } else if (activeApp.status === 'approved') {
+          // ==================== APPROVED STATE: SHOW PRINTABLE PASS ====================
+          const dorms = getDormitories();
+          const selectedDorm = dorms.find(d => d.id === activeApp.dormitoryId) || { name: activeApp.dormitory, address: 'ОшМУ Корпусу' };
+          const finalRoom = activeApp.room || '105'; // default if empty
+          const passNumber = activeApp.paymentCode ? activeApp.paymentCode.slice(-8) : 'PASS' + activeApp.id.toString().slice(-4);
+
+          contentDiv.innerHTML = `
+            <!-- Success Status Header -->
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 mb-6 flex items-center gap-4 card-animate print:hidden">
+              <div class="w-12 h-12 bg-emerald-100 rounded-full flex flex-shrink-0 items-center justify-center text-emerald-600">
+                <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-emerald-800 text-base">Пропуск ийгиликтүү түзүлдү!</h3>
+                <p class="text-xs text-emerald-600 mt-0.5">Төмөндөгү пропусту басып чыгарып же телефонуңузга жүктөп алып, жатакананын комендантына көрсөтүңүз.</p>
+              </div>
+            </div>
+
+            <!-- Pass Card Wrapper -->
+            <div id="pass-card" class="bg-white rounded-xl border-2 border-red-700 shadow-lg overflow-hidden card-animate">
+              <!-- Pass Card Header -->
+              <div class="bg-gradient-to-r from-red-700 to-red-800 text-white p-5 border-b-2 border-red-700">
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center font-extrabold text-red-700 text-base shadow-sm">
+                      ОшМУ
+                    </div>
+                    <div>
+                      <h4 class="font-extrabold tracking-tight text-base">Ош Мамлекеттик Университети</h4>
+                      <p class="text-xs text-red-100 font-medium">Студенттик жатакананын пропускасы</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-xs text-red-200 block">Пропуск №</span>
+                    <span class="font-mono font-extrabold text-lg">${passNumber}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pass Card Body -->
+              <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 border-b pb-6">
+                  <!-- Student Details -->
+                  <div class="space-y-4">
+                    <div>
+                      <span class="text-xs text-slate-400 block font-medium">Студенттин аты-жөнү:</span>
+                      <span class="font-bold text-slate-800 text-lg leading-tight block">${activeApp.studentInfo.fullName}</span>
+                    </div>
+                    <div>
+                      <span class="text-xs text-slate-400 block font-medium">Факультети:</span>
+                      <span class="font-semibold text-slate-700 text-sm block">${activeApp.studentInfo.faculty}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <span class="text-xs text-slate-400 block font-medium">Курсу:</span>
+                        <span class="font-semibold text-slate-700 text-sm block">${activeApp.studentInfo.course}</span>
+                      </div>
+                      <div>
+                        <span class="text-xs text-slate-400 block font-medium">Студенттик ID:</span>
+                        <span class="font-mono text-slate-700 text-sm block">${activeApp.studentInfo.studentId}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Accommodation Details -->
+                  <div class="space-y-4">
+                    <div>
+                      <span class="text-xs text-slate-400 block font-medium">Дайындалган жатакана:</span>
+                      <span class="font-bold text-slate-800 text-base leading-tight block">${selectedDorm.name}</span>
+                      <span class="text-xs text-slate-500 block mt-0.5">${selectedDorm.address}</span>
+                    </div>
+                    <div>
+                      <span class="text-xs text-slate-400 block font-medium">Бөлмө номери (Комната):</span>
+                      <span class="font-extrabold text-3xl text-red-700 tracking-wide block">${finalRoom}</span>
+                    </div>
+                    <div>
+                      <span class="text-xs text-slate-400 block font-medium">Берилген күнү:</span>
+                      <span class="font-semibold text-slate-700 text-sm block">${new Date(activeApp.date).toLocaleDateString('ky-KG')}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pass Card Footer -->
+                <div class="mt-6 flex items-center justify-between gap-4 flex-wrap">
+                  <div class="flex items-center gap-3">
+                    <div class="w-16 h-16 bg-slate-50 border rounded flex items-center justify-center p-1 text-slate-700">
+                      <!-- Simulated QR Code -->
+                      <i data-lucide="qr-code" class="w-14 h-14 text-slate-650"></i>
+                    </div>
+                    <div class="text-[10px] text-slate-400 leading-normal font-medium">
+                      <p>Коопсуздук кызматы үчүн</p>
+                      <p>QR-кодду сканерлеңиз</p>
+                    </div>
+                  </div>
+
+                  <div class="text-right text-xs text-slate-400 space-y-1 font-medium">
+                    <p>Жарактуулук мөөнөтү: 2026-2027 окуу жылы</p>
+                    <p class="pt-2">Коменданттын колу: ____________________</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pass Actions -->
+            <div class="flex flex-col sm:flex-row gap-3 mt-6 print:hidden">
+              <button onclick="window.print()" class="flex-1 inline-flex items-center justify-center px-6 py-3 border border-slate-200 hover:bg-slate-50 rounded-lg text-sm font-bold text-slate-700 transition-colors gap-2 shadow-sm">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                Басып чыгаруу (Печать)
+              </button>
+              <button onclick="downloadPass()" class="flex-1 inline-flex items-center justify-center px-6 py-3 border border-slate-200 hover:bg-slate-50 rounded-lg text-sm font-bold text-slate-700 transition-colors gap-2 shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Жүктөп алуу (PNG)
+              </button>
+              <a href="index.html" class="flex-1 inline-flex items-center justify-center px-6 py-3 bg-red-700 hover:bg-red-800 text-white rounded-lg text-sm font-bold transition-colors gap-2 shadow shadow-red-900/20">
+                <i data-lucide="home" class="w-4 h-4"></i>
+                Башкы бетке
+              </a>
+            </div>
+
+            <!-- Contact supervisor info card -->
+            <div class="bg-white rounded-xl border p-6 shadow-sm mt-6 print:hidden">
+              <h3 class="font-bold text-slate-800 text-base mb-4">Жатакананын коменданты менен байланышуу</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-slate-600 mb-4">
+                <div>
+                  <p class="text-slate-400 text-xs font-semibold uppercase">Комендант:</p>
+                  <p class="font-bold text-slate-850">${selectedDorm.manager}</p>
+                </div>
+                <div>
+                  <p class="text-slate-400 text-xs font-semibold uppercase">Телефон номери:</p>
+                  <a href="tel:${selectedDorm.phone}" class="font-bold text-red-700 hover:underline flex items-center gap-1 mt-0.5">
+                    <i data-lucide="phone" class="w-4 h-4"></i>
+                    ${selectedDorm.phone}
+                  </a>
+                </div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
+                <p class="font-bold flex items-center gap-1.5 mb-1"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Маанилүү эскертүү:</p>
+                <p class="text-xs leading-relaxed">
+                  Сураныч, комендантка бараардан мурда ушул пропусту кагаз түрүндө басып чыгарыңыз же телефонуңузга сактап алыңыз. Ошондой эле жаныңызда инсанды тастыктоочу документ (Паспорт/Студенттик билет) болушу шарт.
+                </p>
+              </div>
+            </div>
+          `;
+        }
+
+        lucide.createIcons();
+      }
+
+      function simulateApproval() {
+        const activeApp = getActiveApplication();
+        if (activeApp) {
+          // Update status to approved, assign room 108
+          updateActiveApplication({
+            status: 'approved',
+            room: '108',
+            dormitory: activeApp.dormitory || '№1 жатакана'
+          });
+
+          // Also make sure to update the application in the main database
+          const apps = getApplications();
+          const idx = apps.findIndex(a => a.id === activeApp.id);
+          if (idx !== -1) {
+            apps[idx].status = 'approved';
+            apps[idx].room = '108';
+            saveApplications(apps);
+          }
+
+          showToast('Арыз кабыл алынды', 'Арызыңыз ийгиликтүү администрация тарабынан бекитилди (Симуляция)!', 'success');
+          renderPassState();
+          
+          // Re-render header to update status badge
+          const header = document.querySelector('header') || document.querySelector('.border-b');
+          if (header) {
+            header.remove();
+            renderHeader();
+          }
+        }
+      }
+
+      function downloadPass() {
+        showToast('Жүктөлүүдө', 'Пропусту жүктөө башталды...', 'info');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderPassState();
+      });
+    </script>
+  </body>
+</html>
